@@ -1,0 +1,6 @@
+.next
+node_modules
+coverage
+public/exported
+firebase-debug.log
+package-lock.json

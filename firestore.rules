@@ -1,0 +1,166 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && (
+        request.auth.token.owner == true ||
+        request.auth.token.researcher == true ||
+        request.auth.token.analyst == true ||
+        request.auth.token.exporter == true ||
+        request.auth.token.safetyReviewer == true ||
+        request.auth.token.viewer == true
+      );
+    }
+
+    function canExport() {
+      return signedIn() && (
+        request.auth.token.owner == true ||
+        request.auth.token.exporter == true
+      );
+    }
+
+    function ownsSession() {
+      return signedIn() && resource.data.anonymousUserId == request.auth.uid;
+    }
+
+    function createsOwnSession() {
+      return signedIn() && request.resource.data.anonymousUserId == request.auth.uid;
+    }
+
+    function isUnsubmittedSession(sessionId) {
+      return get(/databases/$(database)/documents/response_sessions/$(sessionId)).data.status != "submitted";
+    }
+
+    function validSessionWrite() {
+      return request.resource.data.keys().hasOnly([
+        "sessionId",
+        "anonymousUserId",
+        "questionnaireVersionId",
+        "consentVersionId",
+        "status",
+        "startedAt",
+        "lastActiveAt",
+        "submittedAt",
+        "sectionProgress",
+        "deviceContext",
+        "segment",
+        "qualitySignals",
+        "derivedIndices",
+        "researchFlags"
+      ]);
+    }
+
+    match /questionnaire_versions/{versionId} {
+      allow read: if resource.data.active == true || isAdmin();
+      allow write: if signedIn() && request.auth.token.owner == true;
+    }
+
+    match /response_sessions/{sessionId} {
+      allow create: if createsOwnSession() && validSessionWrite();
+      allow read: if ownsSession() || isAdmin();
+      allow update: if (
+        (ownsSession() && resource.data.status != "submitted" && request.resource.data.anonymousUserId == request.auth.uid && validSessionWrite()) ||
+        isAdmin()
+      );
+      allow delete: if signedIn() && request.auth.token.owner == true;
+
+      match /answers/{questionId} {
+        allow read: if (
+          signedIn() &&
+          get(/databases/$(database)/documents/response_sessions/$(sessionId)).data.anonymousUserId == request.auth.uid
+        ) || isAdmin();
+        allow create, update: if (
+          signedIn() &&
+          get(/databases/$(database)/documents/response_sessions/$(sessionId)).data.anonymousUserId == request.auth.uid &&
+          isUnsubmittedSession(sessionId) &&
+          request.resource.data.keys().hasOnly([
+            "questionId",
+            "sectionId",
+            "questionVersion",
+            "answerType",
+            "value",
+            "normalizedValue",
+            "skipped",
+            "answeredAt",
+            "timeToAnswerMs",
+            "clientValidationVersion"
+          ])
+        );
+        allow delete: if signedIn() && request.auth.token.owner == true;
+      }
+    }
+
+    match /analytics_events/{eventId} {
+      allow create: if signedIn() && request.resource.data.anonymousUserId == request.auth.uid;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /public_contributions/{contributionId} {
+      allow create: if signedIn() && request.resource.data.anonymousUserId == request.auth.uid;
+      allow read: if true;
+      allow update, delete: if false;
+    }
+
+    match /waitlist/{waitlistId} {
+      allow create: if request.resource.data.keys().hasOnly([
+        "emailHash",
+        "emailEncrypted",
+        "createdAt",
+        "source",
+        "interestTags",
+        "consentForUpdates",
+        "linkedSessionIdEncrypted",
+        "unsubscribeAt"
+      ]);
+      allow read, update: if isAdmin();
+      allow delete: if signedIn() && request.auth.token.owner == true;
+    }
+
+    match /daily_aggregates/{date} {
+      allow read: if isAdmin();
+      allow write: if signedIn() && request.auth.token.owner == true;
+    }
+
+    match /research_exports/{exportId} {
+      allow read: if canExport();
+      allow create: if canExport();
+      allow update, delete: if signedIn() && request.auth.token.owner == true;
+    }
+
+    match /theme_codes/{codeId} {
+      allow read: if isAdmin();
+      allow write: if signedIn() && (request.auth.token.owner == true || request.auth.token.researcher == true);
+    }
+
+    match /text_analysis_jobs/{jobId} {
+      allow read: if isAdmin();
+      allow write: if signedIn() && (request.auth.token.owner == true || request.auth.token.researcher == true);
+    }
+
+    match /admin_users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || request.auth.token.owner == true);
+      allow write: if signedIn() && request.auth.token.owner == true;
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if signedIn() && request.auth.token.owner == true;
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /safety_events/{eventId} {
+      allow create: if signedIn();
+      allow read: if signedIn() && (request.auth.token.owner == true || request.auth.token.safetyReviewer == true);
+      allow update, delete: if signedIn() && request.auth.token.owner == true;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
