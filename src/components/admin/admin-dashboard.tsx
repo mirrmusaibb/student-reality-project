@@ -2,13 +2,27 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged, type User } from "firebase/auth";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis
+} from "recharts";
 import { Download, Lock, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LoadingState } from "@/components/ui/loading";
 import { getFirebaseAuth } from "@/lib/firebase/client";
-import { deriveThemes, fetchAdminOverview, fetchResponseSummaries } from "@/lib/services/admin-service";
+import {
+  deriveThemes,
+  fetchAdminOverview,
+  fetchResponseSummaries
+} from "@/lib/services/admin-service";
 import { downloadCsv, responsesToCsv } from "@/lib/admin/export";
 import type { AdminOverview, ResponseSummary } from "@/types/admin";
 
@@ -55,7 +69,13 @@ function AdminLogin() {
             <label htmlFor="admin-email" className="mb-2 block text-sm font-semibold text-text">
               Email
             </label>
-            <Input id="admin-email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+            <Input
+              id="admin-email"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
           </div>
           <div>
             <label htmlFor="admin-password" className="mb-2 block text-sm font-semibold text-text">
@@ -89,10 +109,15 @@ export function AdminDashboard() {
   const [statusFilter, setStatusFilter] = useState("all");
 
   useEffect(() => {
+    let cancelled = false;
     const auth = getFirebaseAuth();
     if (!auth) {
-      setAuthReady(true);
-      return;
+      queueMicrotask(() => {
+        if (!cancelled) setAuthReady(true);
+      });
+      return () => {
+        cancelled = true;
+      };
     }
     return onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
@@ -121,7 +146,8 @@ export function AdminDashboard() {
   const filtered = useMemo(() => {
     return responses.filter((response) => {
       const statusMatch = statusFilter === "all" || response.status === statusFilter;
-      const text = `${response.sessionId} ${response.segment?.examType ?? ""} ${response.segment?.ageRange ?? ""}`.toLowerCase();
+      const text =
+        `${response.sessionId} ${response.segment?.examType ?? ""} ${response.segment?.ageRange ?? ""}`.toLowerCase();
       return statusMatch && text.includes(query.toLowerCase());
     });
   }, [query, responses, statusFilter]);
@@ -130,10 +156,38 @@ export function AdminDashboard() {
 
   const chartData = useMemo(
     () => [
-      { name: "Pressure", value: Math.round((filtered.reduce((s, r) => s + (r.derivedIndices?.pressureLoad ?? 0), 0) / (filtered.length || 1)) * 100) },
-      { name: "Burden", value: Math.round((filtered.reduce((s, r) => s + (r.derivedIndices?.emotionalBurden ?? 0), 0) / (filtered.length || 1)) * 100) },
-      { name: "Support", value: Math.round((filtered.reduce((s, r) => s + (r.derivedIndices?.supportGap ?? 0), 0) / (filtered.length || 1)) * 100) },
-      { name: "Digital", value: Math.round((filtered.reduce((s, r) => s + (r.derivedIndices?.digitalDysregulation ?? 0), 0) / (filtered.length || 1)) * 100) }
+      {
+        name: "Pressure",
+        value: Math.round(
+          (filtered.reduce((s, r) => s + (r.derivedIndices?.pressureLoad ?? 0), 0) /
+            (filtered.length || 1)) *
+            100
+        )
+      },
+      {
+        name: "Burden",
+        value: Math.round(
+          (filtered.reduce((s, r) => s + (r.derivedIndices?.emotionalBurden ?? 0), 0) /
+            (filtered.length || 1)) *
+            100
+        )
+      },
+      {
+        name: "Support",
+        value: Math.round(
+          (filtered.reduce((s, r) => s + (r.derivedIndices?.supportGap ?? 0), 0) /
+            (filtered.length || 1)) *
+            100
+        )
+      },
+      {
+        name: "Digital",
+        value: Math.round(
+          (filtered.reduce((s, r) => s + (r.derivedIndices?.digitalDysregulation ?? 0), 0) /
+            (filtered.length || 1)) *
+            100
+        )
+      }
     ],
     [filtered]
   );
@@ -154,7 +208,9 @@ export function AdminDashboard() {
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">Admin</p>
           <h1 className="mt-2 text-4xl font-semibold text-text">Research dashboard</h1>
-          <p className="mt-2 text-muted">Aggregate-first monitoring for a privacy-sensitive research platform.</p>
+          <p className="mt-2 text-muted">
+            Aggregate-first monitoring for a privacy-sensitive research platform.
+          </p>
         </div>
         <div className="flex gap-2">
           <Button
@@ -198,7 +254,8 @@ export function AdminDashboard() {
         <section className="rounded-lg border border-border bg-white p-5 shadow-line">
           <h2 className="text-xl font-semibold text-text">Completion signal view</h2>
           <p className="mt-2 text-sm text-muted">
-            Uses live response rows when present. Empty states stay empty rather than inventing data.
+            Uses live response rows when present. Empty states stay empty rather than inventing
+            data.
           </p>
           <div className="mt-6 h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -224,8 +281,17 @@ export function AdminDashboard() {
           <div className="mb-4 flex flex-col gap-3 md:flex-row">
             <label className="relative flex-1">
               <span className="sr-only">Search responses</span>
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" size={18} aria-hidden="true" />
-              <Input className="pl-10" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by session or segment" />
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+                size={18}
+                aria-hidden="true"
+              />
+              <Input
+                className="pl-10"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search by session or segment"
+              />
             </label>
             <select
               value={statusFilter}
@@ -255,13 +321,17 @@ export function AdminDashboard() {
               <tbody>
                 {filtered.map((response) => (
                   <tr key={response.id} className="border-b border-border/70">
-                    <td className="max-w-[180px] truncate py-3 font-medium text-text">{response.sessionId}</td>
+                    <td className="max-w-[180px] truncate py-3 font-medium text-text">
+                      {response.sessionId}
+                    </td>
                     <td>{response.status}</td>
                     <td>{response.segment?.examType ?? "unknown"}</td>
                     <td>{response.segment?.ageRange ?? "unknown"}</td>
                     <td>{Math.round((response.qualitySignals?.completionPercent ?? 0) * 100)}%</td>
                     <td>{Math.round((response.derivedIndices?.supportGap ?? 0) * 100)}</td>
-                    <td>{Math.round((response.derivedIndices?.digitalDysregulation ?? 0) * 100)}</td>
+                    <td>
+                      {Math.round((response.derivedIndices?.digitalDysregulation ?? 0) * 100)}
+                    </td>
                   </tr>
                 ))}
                 {!filtered.length ? (
@@ -287,7 +357,11 @@ export function AdminDashboard() {
                 </div>
               </div>
             ))}
-            {!themes.length ? <p className="leading-7 text-muted">Themes appear after submitted responses have derived indices.</p> : null}
+            {!themes.length ? (
+              <p className="leading-7 text-muted">
+                Themes appear after submitted responses have derived indices.
+              </p>
+            ) : null}
           </div>
         </section>
       </div>

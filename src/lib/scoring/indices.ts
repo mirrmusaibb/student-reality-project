@@ -97,6 +97,10 @@ function scoreAnswer(question: Question, value: AnswerValue) {
     return 0.35;
   }
 
+  if (typeof value === "boolean") {
+    return value ? 0.35 : 0;
+  }
+
   const optionScores = value
     .filter((item): item is string => typeof item === "string")
     .map((item) => {
@@ -140,19 +144,35 @@ export function computeDerivedIndices(answers: Record<string, AnswerRecord>): De
     }
   }
 
-  const pressureLoad = round(clamp01(totals.pressureLoad.weight ? totals.pressureLoad.weighted / totals.pressureLoad.weight : 0));
-  const emotionalBurden = round(
-    clamp01(totals.emotionalBurden.weight ? totals.emotionalBurden.weighted / totals.emotionalBurden.weight : 0)
+  const pressureLoad = round(
+    clamp01(
+      totals.pressureLoad.weight ? totals.pressureLoad.weighted / totals.pressureLoad.weight : 0
+    )
   );
-  const burnoutRisk = round(clamp01(totals.burnoutRisk.weight ? totals.burnoutRisk.weighted / totals.burnoutRisk.weight : 0));
-  const supportGap = round(clamp01(totals.supportGap.weight ? totals.supportGap.weighted / totals.supportGap.weight : 0));
+  const emotionalBurden = round(
+    clamp01(
+      totals.emotionalBurden.weight
+        ? totals.emotionalBurden.weighted / totals.emotionalBurden.weight
+        : 0
+    )
+  );
+  const burnoutRisk = round(
+    clamp01(totals.burnoutRisk.weight ? totals.burnoutRisk.weighted / totals.burnoutRisk.weight : 0)
+  );
+  const supportGap = round(
+    clamp01(totals.supportGap.weight ? totals.supportGap.weighted / totals.supportGap.weight : 0)
+  );
   const digitalDysregulation = round(
-    clamp01(totals.digitalDysregulation.weight ? totals.digitalDysregulation.weighted / totals.digitalDysregulation.weight : 0)
+    clamp01(
+      totals.digitalDysregulation.weight
+        ? totals.digitalDysregulation.weighted / totals.digitalDysregulation.weight
+        : 0
+    )
   );
 
   const recoveryAnswer = answers.F2?.normalizedValue;
   const recoveryLatency = round(
-    clamp01(typeof recoveryAnswer === "string" ? recoveryScore[recoveryAnswer] ?? 0.4 : 0.4)
+    clamp01(typeof recoveryAnswer === "string" ? (recoveryScore[recoveryAnswer] ?? 0.4) : 0.4)
   );
   const autonomyAnswer = answers.M2?.normalizedValue;
   const autonomyAlignment = round(
@@ -160,7 +180,7 @@ export function computeDerivedIndices(answers: Record<string, AnswerRecord>): De
   );
   const competenceAnswer = answers.M4?.normalizedValue;
   const perceivedCompetence = round(
-    clamp01(typeof competenceAnswer === "string" ? frequencyScore[competenceAnswer] ?? 0.5 : 0.5)
+    clamp01(typeof competenceAnswer === "string" ? (frequencyScore[competenceAnswer] ?? 0.5) : 0.5)
   );
 
   return {
@@ -183,7 +203,7 @@ export function computeQualitySignals(answers: Record<string, AnswerRecord>) {
   const openTextAnswers = answered.filter((answer) => answer.answerType === "text");
   const sortedTimes = answered.map((answer) => answer.timeToAnswerMs).sort((a, b) => a - b);
   const medianTimePerQuestionMs = sortedTimes.length
-    ? sortedTimes[Math.floor(sortedTimes.length / 2)] ?? 0
+    ? (sortedTimes[Math.floor(sortedTimes.length / 2)] ?? 0)
     : 0;
   const skippedCount = answerList.filter((answer) => answer.skipped).length;
   const completionPercent = flatQuestions.length ? answered.length / flatQuestions.length : 0;
@@ -202,32 +222,28 @@ export function computeQualitySignals(answers: Record<string, AnswerRecord>) {
 export function buildReflection(indices: DerivedIndices) {
   const themes = [
     {
-      key: "pressureLoad",
+      key: "pressureLoad" as const,
       label: "Pressure load",
       value: indices.pressureLoad,
-      copy:
-        "Your answers suggest that pressure and expectations are a meaningful part of the system around you."
+      copy: "Your answers suggest that pressure and expectations are a meaningful part of the system around you."
     },
     {
-      key: "supportGap",
+      key: "supportGap" as const,
       label: "Support gap",
       value: indices.supportGap,
-      copy:
-        "Your answers suggest that feeling understood may matter as much as having people physically around you."
+      copy: "Your answers suggest that feeling understood may matter as much as having people physically around you."
     },
     {
-      key: "digitalDysregulation",
+      key: "digitalDysregulation" as const,
       label: "Digital coping",
       value: indices.digitalDysregulation,
-      copy:
-        "Your answers suggest that phone or internet use may be tied to emotional triggers, fatigue, or recovery moments."
+      copy: "Your answers suggest that phone or internet use may be tied to emotional triggers, fatigue, or recovery moments."
     },
     {
-      key: "burnoutRisk",
+      key: "burnoutRisk" as const,
       label: "Recovery load",
       value: indices.burnoutRisk,
-      copy:
-        "Your answers suggest that rest, sleep, and recovery may be important research signals in your story."
+      copy: "Your answers suggest that rest, sleep, and recovery may be important research signals in your story."
     }
   ];
 

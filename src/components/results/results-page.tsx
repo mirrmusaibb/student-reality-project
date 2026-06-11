@@ -26,14 +26,21 @@ export function ResultsPage() {
   const [contributionCount, setContributionCount] = useState<number | null>(null);
 
   useEffect(() => {
-    const raw = window.localStorage.getItem("srp.lastReflection");
-    if (raw) {
-      try {
-        setStored(JSON.parse(raw) as StoredReflection);
-      } catch {
-        setStored(null);
+    let cancelled = false;
+    queueMicrotask(() => {
+      const raw = window.localStorage.getItem("srp.lastReflection");
+      if (cancelled) return;
+      if (raw) {
+        try {
+          setStored(JSON.parse(raw) as StoredReflection);
+        } catch {
+          setStored(null);
+        }
       }
-    }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -103,7 +110,10 @@ export function ResultsPage() {
       <SectionContainer className="grid gap-6 md:grid-cols-[1fr_0.8fr]">
         <div className="space-y-4">
           {stored.reflection.map((theme) => (
-            <div key={theme.key} className="rounded-lg border border-border bg-white p-5 shadow-line">
+            <div
+              key={theme.key}
+              className="rounded-lg border border-border bg-white p-5 shadow-line"
+            >
               <div className="flex items-center justify-between gap-4">
                 <h2 className="text-xl font-semibold text-text">{theme.label}</h2>
                 <span className="rounded-full bg-accent-soft px-3 py-1 text-sm font-medium text-accent">
@@ -147,7 +157,11 @@ export function ResultsPage() {
               const text =
                 "I added my voice to The Student Reality Project, a confidential research project for students.";
               if (navigator.share) {
-                navigator.share({ title: "The Student Reality Project", text, url: window.location.origin });
+                navigator.share({
+                  title: "The Student Reality Project",
+                  text,
+                  url: window.location.origin
+                });
               } else {
                 navigator.clipboard.writeText(`${text} ${window.location.origin}`);
               }

@@ -42,12 +42,12 @@ export function WaitlistForm({
   linkedSessionId?: string | null;
 }) {
   const [submitted, setSubmitted] = useState(false);
+  const [selected, setSelected] = useState<WaitlistInterest[]>(["research_updates"]);
   const { showToast } = useToast();
   const {
     register,
     handleSubmit,
     setValue,
-    watch,
     formState: { errors, isSubmitting }
   } = useForm<WaitlistFormValues>({
     resolver: zodResolver(waitlistSchema),
@@ -59,8 +59,6 @@ export function WaitlistForm({
       website: ""
     }
   });
-
-  const selected = watch("interestTags");
 
   async function onSubmit(values: WaitlistFormValues) {
     await joinWaitlist(values);
@@ -80,7 +78,10 @@ export function WaitlistForm({
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="rounded-lg border border-border bg-white p-6 shadow-line">
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="rounded-lg border border-border bg-white p-6 shadow-line"
+    >
       <h2 className="text-2xl font-semibold text-text">Join future research updates</h2>
       <p className="mt-3 leading-7 text-muted">
         Optional. Your email is stored separately from your research answers.
@@ -106,11 +107,14 @@ export function WaitlistForm({
               const next = checked
                 ? [...selected, interest.value]
                 : selected.filter((item) => item !== interest.value);
+              setSelected(next);
               setValue("interestTags", next, { shouldValidate: true });
             }}
           />
         ))}
-        {errors.interestTags ? <p className="text-sm text-danger">{errors.interestTags.message}</p> : null}
+        {errors.interestTags ? (
+          <p className="text-sm text-danger">{errors.interestTags.message}</p>
+        ) : null}
       </div>
       <Button type="submit" className="mt-6 w-full" disabled={isSubmitting}>
         {isSubmitting ? "Joining..." : "Join waitlist"}
