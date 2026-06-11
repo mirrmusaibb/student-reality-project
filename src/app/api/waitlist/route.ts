@@ -3,6 +3,7 @@ import { FieldValue } from "firebase-admin/firestore";
 import { adminDb } from "@/lib/firebase/admin";
 import { encryptText, hashEmail } from "@/lib/security/crypto";
 import { getRequestKey, rateLimit } from "@/lib/security/rate-limit";
+import { stripUndefinedForFirestore } from "@/lib/utils/firestore";
 import { waitlistSchema } from "@/lib/validation/waitlist";
 
 export async function POST(request: Request) {
@@ -38,7 +39,9 @@ export async function POST(request: Request) {
       unsubscribeAt: null
     };
 
-    await adminDb().collection("waitlist").doc(emailHash).set(entry, { merge: true });
+    await adminDb().collection("waitlist").doc(emailHash).set(stripUndefinedForFirestore(entry), {
+      merge: true
+    });
     return NextResponse.json({ ok: true });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unable to join waitlist.";

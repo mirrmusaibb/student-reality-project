@@ -3,6 +3,7 @@
 import { logEvent } from "firebase/analytics";
 import { addDoc, collection } from "firebase/firestore";
 import { getFirebaseAnalytics, getFirebaseDb } from "@/lib/firebase/client";
+import { stripUndefinedForFirestore } from "@/lib/utils/firestore";
 import type { AnalyticsEvent, AnalyticsEventName } from "@/types/analytics";
 
 export async function trackEvent(
@@ -27,6 +28,6 @@ export async function trackEvent(
 
   const db = getFirebaseDb();
   if (db && event.anonymousUserId) {
-    await addDoc(collection(db, "analytics_events"), event);
+    await addDoc(collection(db, "analytics_events"), stripUndefinedForFirestore(event));
   }
 }

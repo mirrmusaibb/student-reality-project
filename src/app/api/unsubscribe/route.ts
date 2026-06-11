@@ -4,6 +4,7 @@ import { z } from "zod";
 import { adminDb } from "@/lib/firebase/admin";
 import { hashEmail } from "@/lib/security/crypto";
 import { getRequestKey, rateLimit } from "@/lib/security/rate-limit";
+import { stripUndefinedForFirestore } from "@/lib/utils/firestore";
 
 const unsubscribeSchema = z.object({
   email: z.string().email()
@@ -24,10 +25,10 @@ export async function POST(request: Request) {
 
     const emailHash = hashEmail(parsed.data.email);
     await adminDb().collection("waitlist").doc(emailHash).set(
-      {
+      stripUndefinedForFirestore({
         emailHash,
         unsubscribeAt: FieldValue.serverTimestamp()
-      },
+      }),
       { merge: true }
     );
     return NextResponse.json({ ok: true });

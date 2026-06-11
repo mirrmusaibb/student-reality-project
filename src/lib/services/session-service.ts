@@ -13,6 +13,7 @@ import { questionnaire } from "@/content/questionnaire";
 import { ensureAnonymousUser, getFirebaseDb } from "@/lib/firebase/client";
 import { computeDerivedIndices, computeQualitySignals } from "@/lib/scoring/indices";
 import { createLocalId, getDeviceType, nowIso } from "@/lib/utils/device";
+import { stripUndefinedForFirestore } from "@/lib/utils/firestore";
 import type { AnswerRecord, ResponseSession } from "@/types/questionnaire";
 
 const sessionStorageKey = "srp.activeSessionId";
@@ -157,7 +158,7 @@ export async function createOrResumeSession(source?: string) {
       collection: "response_sessions",
       sessionIdPrefix: sessionId.slice(0, 16)
     });
-    await setDoc(doc(db, "response_sessions", sessionId), session);
+    await setDoc(doc(db, "response_sessions", sessionId), stripUndefinedForFirestore(session));
     logSessionDiagnostic("createOrResumeSession:firestore-set:success", {
       collection: "response_sessions",
       sessionIdPrefix: sessionId.slice(0, 16)
@@ -180,9 +181,13 @@ export async function createOrResumeSession(source?: string) {
 export async function saveAnswer(sessionId: string, answer: AnswerRecord) {
   const db = getFirebaseDb();
   if (!db) throw new Error("Firebase is not configured.");
-  await setDoc(doc(db, "response_sessions", sessionId, "answers", answer.questionId), answer, {
-    merge: true
-  });
+  await setDoc(
+    doc(db, "response_sessions", sessionId, "answers", answer.questionId),
+    stripUndefinedForFirestore(answer),
+    {
+      merge: true
+    }
+  );
 }
 
 export async function saveProgress(
@@ -193,12 +198,15 @@ export async function saveProgress(
 ) {
   const db = getFirebaseDb();
   if (!db) throw new Error("Firebase is not configured.");
-  await updateDoc(doc(db, "response_sessions", sessionId), {
-    lastActiveAt: nowIso(),
-    "sectionProgress.currentSectionId": currentSectionId,
-    "sectionProgress.completedSectionIds": completedSectionIds,
-    ...(segment ? { segment } : {})
-  });
+  await updateDoc(
+    doc(db, "response_sessions", sessionId),
+    stripUndefinedForFirestore({
+      lastActiveAt: nowIso(),
+      "sectionProgress.currentSectionId": currentSectionId,
+      "sectionProgress.completedSectionIds": completedSectionIds,
+      ...(segment ? { segment } : {})
+    })
+  );
 }
 
 export async function submitSession(sessionId: string, answers: Record<string, AnswerRecord>) {
@@ -217,27 +225,33 @@ export async function submitSession(sessionId: string, answers: Record<string, A
   };
 
   const batch = writeBatch(db);
-  batch.update(doc(db, "response_sessions", sessionId), {
-    status: "submitted",
-    submittedAt: nowIso(),
-    lastActiveAt: nowIso(),
-    segment,
-    qualitySignals,
-    derivedIndices
-  });
-  batch.set(doc(collection(db, "public_contributions")), {
-    anonymousUserId: user.uid,
-    sessionId,
-    examType: segment.examType ?? "unknown",
-    submittedAt: serverTimestamp(),
-    indices: {
-      pressureLoad: derivedIndices.pressureLoad,
-      emotionalBurden: derivedIndices.emotionalBurden,
-      supportGap: derivedIndices.supportGap,
-      digitalDysregulation: derivedIndices.digitalDysregulation,
-      burnoutRisk: derivedIndices.burnoutRisk
-    }
-  });
+  batch.update(
+    doc(db, "response_sessions", sessionId),
+    stripUndefinedForFirestore({
+      status: "submitted",
+      submittedAt: nowIso(),
+      lastActiveAt: nowIso(),
+      segment,
+      qualitySignals,
+      derivedIndices
+    })
+  );
+  batch.set(
+    doc(collection(db, "public_contributions")),
+    stripUndefinedForFirestore({
+      anonymousUserId: user.uid,
+      sessionId,
+      examType: segment.examType ?? "unknown",
+      submittedAt: serverTimestamp(),
+      indices: {
+        pressureLoad: derivedIndices.pressureLoad,
+        emotionalBurden: derivedIndices.emotionalBurden,
+        supportGap: derivedIndices.supportGap,
+        digitalDysregulation: derivedIndices.digitalDysregulation,
+        burnoutRisk: derivedIndices.burnoutRisk
+      }
+    })
+  );
   await batch.commit();
   return { derivedIndices, qualitySignals };
 }
