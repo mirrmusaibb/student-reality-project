@@ -13,3 +13,5 @@ coverage
 # Local npm cache
 .npm-cache/
 npm-cache/
+# Codex diagnostics
+.codex-diagnostics/
