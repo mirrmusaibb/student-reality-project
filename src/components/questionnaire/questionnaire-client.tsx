@@ -108,6 +108,17 @@ export function QuestionnaireClient() {
           eventParams: { questionnaireVersion: questionnaire.versionId }
         });
       } catch (initError) {
+        console.warn("[SRP Questionnaire Debug]", {
+          stage: "questionnaire:init:error",
+          error:
+            initError instanceof Error
+              ? {
+                  name: initError.name,
+                  message: initError.message,
+                  code: (initError as Error & { code?: string }).code
+                }
+              : { message: String(initError) }
+        });
         setError(initError instanceof Error ? initError.message : "Unable to start the questionnaire.");
       } finally {
         if (mounted) setLoading(false);
