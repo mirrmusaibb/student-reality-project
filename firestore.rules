@@ -27,16 +27,19 @@ service cloud.firestore {
       return signedIn() && resource.data.anonymousUserId == request.auth.uid;
     }
 
-    function createsOwnSession() {
-      return signedIn() && request.resource.data.anonymousUserId == request.auth.uid;
+    function createsOwnSession(sessionId) {
+      return signedIn() &&
+        request.resource.data.sessionId == sessionId &&
+        request.resource.data.anonymousUserId == request.auth.uid &&
+        request.resource.data.status == "in_progress";
     }
 
     function isUnsubmittedSession(sessionId) {
       return get(/databases/$(database)/documents/response_sessions/$(sessionId)).data.status != "submitted";
     }
 
-    function validSessionWrite() {
-      return request.resource.data.keys().hasOnly([
+    function sessionFields() {
+      return [
         "sessionId",
         "anonymousUserId",
         "questionnaireVersionId",
@@ -51,6 +54,81 @@ service cloud.firestore {
         "qualitySignals",
         "derivedIndices",
         "researchFlags"
+      ];
+    }
+
+    function requiredSessionCreateFields() {
+      return [
+        "sessionId",
+        "anonymousUserId",
+        "questionnaireVersionId",
+        "consentVersionId",
+        "status",
+        "startedAt",
+        "lastActiveAt",
+        "submittedAt",
+        "sectionProgress",
+        "deviceContext",
+        "segment",
+        "qualitySignals",
+        "derivedIndices",
+        "researchFlags"
+      ];
+    }
+
+    function validSessionCreate(sessionId) {
+      return createsOwnSession(sessionId) &&
+        request.resource.data.submittedAt == null &&
+        request.resource.data.keys().hasOnly(sessionFields()) &&
+        request.resource.data.keys().hasAll(requiredSessionCreateFields()) &&
+        validSessionNestedMaps();
+    }
+
+    function validSessionUpdate(sessionId) {
+      return request.resource.data.sessionId == sessionId &&
+        request.resource.data.anonymousUserId == request.auth.uid &&
+        request.resource.data.keys().hasOnly(sessionFields()) &&
+        validSessionNestedMaps();
+    }
+
+    function validSessionNestedMaps() {
+      return request.resource.data.sectionProgress.keys().hasOnly([
+        "currentSectionId",
+        "completedSectionIds"
+      ]) &&
+      request.resource.data.deviceContext.keys().hasOnly([
+        "deviceType",
+        "userAgent",
+        "source"
+      ]) &&
+      request.resource.data.segment.keys().hasOnly([
+        "examType",
+        "ageRange",
+        "studySetup"
+      ]) &&
+      request.resource.data.qualitySignals.keys().hasOnly([
+        "completionPercent",
+        "medianTimePerQuestionMs",
+        "openTextCount",
+        "suspectedSpam",
+        "skippedCount"
+      ]) &&
+      request.resource.data.derivedIndices.keys().hasOnly([
+        "pressureLoad",
+        "emotionalBurden",
+        "burnoutRisk",
+        "supportGap",
+        "digitalDysregulation",
+        "recoveryLatency",
+        "autonomyAlignment",
+        "perceivedCompetence",
+        "computedAt",
+        "scoringVersion"
+      ]) &&
+      request.resource.data.researchFlags.keys().hasOnly([
+        "consentedToAnonymizedAnalysis",
+        "consentedToAiAssistedAnalysis",
+        "partialAggregationAllowed"
       ]);
     }
 
@@ -60,10 +138,10 @@ service cloud.firestore {
     }
 
     match /response_sessions/{sessionId} {
-      allow create: if createsOwnSession() && validSessionWrite();
+      allow create: if validSessionCreate(sessionId);
       allow read: if ownsSession() || isAdmin();
       allow update: if (
-        (ownsSession() && resource.data.status != "submitted" && request.resource.data.anonymousUserId == request.auth.uid && validSessionWrite()) ||
+        (ownsSession() && resource.data.status != "submitted" && validSessionUpdate(sessionId)) ||
         isAdmin()
       );
       allow delete: if signedIn() && request.auth.token.owner == true;

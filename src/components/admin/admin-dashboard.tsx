@@ -47,7 +47,7 @@ function AdminLogin() {
     setError(null);
     try {
       const auth = getFirebaseAuth();
-      if (!auth) throw new Error("Firebase public config is missing.");
+      if (!auth) throw new Error("Admin sign-in is temporarily unavailable.");
       await signInWithEmailAndPassword(auth, email, password);
     } catch (loginError) {
       setError(loginError instanceof Error ? loginError.message : "Unable to sign in.");

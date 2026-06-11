@@ -108,18 +108,11 @@ export function QuestionnaireClient() {
           eventParams: { questionnaireVersion: questionnaire.versionId }
         });
       } catch (initError) {
-        console.warn("[SRP Questionnaire Debug]", {
-          stage: "questionnaire:init:error",
-          error:
-            initError instanceof Error
-              ? {
-                  name: initError.name,
-                  message: initError.message,
-                  code: (initError as Error & { code?: string }).code
-                }
-              : { message: String(initError) }
-        });
-        setError(initError instanceof Error ? initError.message : "Unable to start the questionnaire.");
+        setError(
+          initError instanceof Error
+            ? initError.message
+            : "We could not start your anonymous session right now."
+        );
       } finally {
         if (mounted) setLoading(false);
       }
@@ -283,10 +276,12 @@ export function QuestionnaireClient() {
       <div className="container max-w-3xl py-16">
         <div className="rounded-lg border border-border bg-white p-6 shadow-line">
           <ShieldAlert className="mb-4 text-warning" aria-hidden="true" />
-          <h1 className="text-2xl font-semibold text-text">Firebase configuration is required</h1>
+          <h1 className="text-2xl font-semibold text-text">
+            We could not start your anonymous session
+          </h1>
           <p className="mt-3 leading-7 text-muted">
-            Add the Firebase environment variables from `.env.example` to begin collecting real
-            research responses.
+            {error ??
+              "Please refresh and try again. If this keeps happening, your browser or network may be blocking the secure connection needed for the questionnaire."}
           </p>
         </div>
       </div>

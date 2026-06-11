@@ -14,14 +14,6 @@ import { getPublicFirebaseEnv, hasFirebasePublicConfig } from "@/lib/validation/
 let analyticsPromise: Promise<Analytics | null> | null = null;
 let appCheckInstance: AppCheck | null = null;
 
-function logFirebaseClientDiagnostic(stage: string, details: Record<string, unknown>) {
-  if (typeof window === "undefined") return;
-  console.warn("[SRP Firebase Client Debug]", {
-    stage,
-    ...details
-  });
-}
-
 export function getFirebaseApp(): FirebaseApp | null {
   if (!hasFirebasePublicConfig()) return null;
   if (getApps().length) return getApp();
@@ -54,39 +46,12 @@ export function initializeFirebaseAppCheck() {
   if (typeof window === "undefined" || appCheckInstance) return appCheckInstance;
   const app = getFirebaseApp();
   const siteKey = process.env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY;
-  logFirebaseClientDiagnostic("app-check:init:start", {
-    hasApp: Boolean(app),
-    hasSiteKey: Boolean(siteKey),
-    existingInstance: Boolean(appCheckInstance)
+  if (!app || !siteKey) return null;
+  appCheckInstance = initializeAppCheck(app, {
+    provider: new ReCaptchaEnterpriseProvider(siteKey),
+    isTokenAutoRefreshEnabled: true
   });
-  if (!app || !siteKey) {
-    logFirebaseClientDiagnostic("app-check:init:skipped", {
-      reason: !app && !siteKey ? "missing_app_and_site_key" : !app ? "missing_app" : "missing_site_key"
-    });
-    return null;
-  }
-  try {
-    appCheckInstance = initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider(siteKey),
-      isTokenAutoRefreshEnabled: true
-    });
-    logFirebaseClientDiagnostic("app-check:init:success", {
-      hasInstance: Boolean(appCheckInstance)
-    });
-    return appCheckInstance;
-  } catch (appCheckError) {
-    logFirebaseClientDiagnostic("app-check:init:error", {
-      error:
-        appCheckError instanceof Error
-          ? {
-              name: appCheckError.name,
-              message: appCheckError.message,
-              code: (appCheckError as Error & { code?: string }).code
-            }
-          : { message: String(appCheckError) }
-    });
-    throw appCheckError;
-  }
+  return appCheckInstance;
 }
 
 export async function ensureAnonymousUser(): Promise<User | null> {

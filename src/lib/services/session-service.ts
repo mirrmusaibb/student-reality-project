@@ -18,28 +18,6 @@ import type { AnswerRecord, ResponseSession } from "@/types/questionnaire";
 
 const sessionStorageKey = "srp.activeSessionId";
 
-function toSessionDiagnosticError(error: unknown) {
-  if (!(error instanceof Error)) {
-    return { message: String(error) };
-  }
-
-  const firebaseError = error as Error & { code?: string; customData?: unknown };
-  return {
-    name: firebaseError.name,
-    code: firebaseError.code,
-    message: firebaseError.message,
-    customData: firebaseError.customData
-  };
-}
-
-function logSessionDiagnostic(stage: string, details: Record<string, unknown>) {
-  if (typeof window === "undefined") return;
-  console.warn("[SRP Session Debug]", {
-    stage,
-    ...details
-  });
-}
-
 export function getStoredSessionId() {
   if (typeof window === "undefined") return null;
   return window.localStorage.getItem(sessionStorageKey);
@@ -55,64 +33,17 @@ export function clearStoredSessionId() {
 
 export async function createOrResumeSession(source?: string) {
   const db = getFirebaseDb();
-  logSessionDiagnostic("createOrResumeSession:getFirebaseDb", {
-    hasDb: Boolean(db),
-    dbType: db?.type ?? null,
-    source: source ?? null
-  });
-
-  let user;
-  try {
-    user = await ensureAnonymousUser();
-    logSessionDiagnostic("createOrResumeSession:ensureAnonymousUser", {
-      hasUser: Boolean(user),
-      isAnonymous: user?.isAnonymous ?? null,
-      uidPrefix: user?.uid ? user.uid.slice(0, 8) : null
-    });
-  } catch (authError) {
-    logSessionDiagnostic("createOrResumeSession:ensureAnonymousUser:error", {
-      error: toSessionDiagnosticError(authError)
-    });
-    throw authError;
-  }
+  const user = await ensureAnonymousUser();
 
   if (!db || !user) {
-    logSessionDiagnostic("createOrResumeSession:return-null", {
-      reason: !db && !user ? "missing_db_and_user" : !db ? "missing_db" : "missing_user",
-      hasDb: Boolean(db),
-      hasUser: Boolean(user)
-    });
     return { session: null, userId: null };
   }
 
   const existingId = getStoredSessionId();
-  logSessionDiagnostic("createOrResumeSession:storedSession", {
-    hasExistingId: Boolean(existingId),
-    existingIdPrefix: existingId ? existingId.slice(0, 16) : null
-  });
-
   if (existingId) {
     const existingRef = doc(db, "response_sessions", existingId);
-    let existingSnap;
-    try {
-      logSessionDiagnostic("createOrResumeSession:firestore-get:start", {
-        collection: "response_sessions",
-        sessionIdPrefix: existingId.slice(0, 16)
-      });
-      existingSnap = await getDoc(existingRef);
-      logSessionDiagnostic("createOrResumeSession:firestore-get:success", {
-        exists: existingSnap.exists()
-      });
-    } catch (firestoreReadError) {
-      logSessionDiagnostic("createOrResumeSession:firestore-get:error", {
-        error: toSessionDiagnosticError(firestoreReadError)
-      });
-      throw firestoreReadError;
-    }
+    const existingSnap = await getDoc(existingRef);
     if (existingSnap.exists()) {
-      logSessionDiagnostic("createOrResumeSession:resume-existing", {
-        sessionIdPrefix: existingId.slice(0, 16)
-      });
       return { session: existingSnap.data() as ResponseSession, userId: user.uid };
     }
   }
@@ -153,34 +84,14 @@ export async function createOrResumeSession(source?: string) {
     }
   };
 
-  try {
-    logSessionDiagnostic("createOrResumeSession:firestore-set:start", {
-      collection: "response_sessions",
-      sessionIdPrefix: sessionId.slice(0, 16)
-    });
-    await setDoc(doc(db, "response_sessions", sessionId), stripUndefinedForFirestore(session));
-    logSessionDiagnostic("createOrResumeSession:firestore-set:success", {
-      collection: "response_sessions",
-      sessionIdPrefix: sessionId.slice(0, 16)
-    });
-  } catch (firestoreWriteError) {
-    logSessionDiagnostic("createOrResumeSession:firestore-set:error", {
-      error: toSessionDiagnosticError(firestoreWriteError)
-    });
-    throw firestoreWriteError;
-  }
-
+  await setDoc(doc(db, "response_sessions", sessionId), stripUndefinedForFirestore(session));
   setStoredSessionId(sessionId);
-  logSessionDiagnostic("createOrResumeSession:created", {
-    sessionIdPrefix: sessionId.slice(0, 16),
-    userIdPrefix: user.uid.slice(0, 8)
-  });
   return { session, userId: user.uid };
 }
 
 export async function saveAnswer(sessionId: string, answer: AnswerRecord) {
   const db = getFirebaseDb();
-  if (!db) throw new Error("Firebase is not configured.");
+  if (!db) throw new Error("We could not save your response right now. Please refresh and try again.");
   await setDoc(
     doc(db, "response_sessions", sessionId, "answers", answer.questionId),
     stripUndefinedForFirestore(answer),
@@ -197,7 +108,7 @@ export async function saveProgress(
   segment?: ResponseSession["segment"]
 ) {
   const db = getFirebaseDb();
-  if (!db) throw new Error("Firebase is not configured.");
+  if (!db) throw new Error("We could not save your progress right now. Please refresh and try again.");
   await updateDoc(
     doc(db, "response_sessions", sessionId),
     stripUndefinedForFirestore({
@@ -212,7 +123,7 @@ export async function saveProgress(
 export async function submitSession(sessionId: string, answers: Record<string, AnswerRecord>) {
   const db = getFirebaseDb();
   const user = await ensureAnonymousUser();
-  if (!db || !user) throw new Error("Firebase is not configured.");
+  if (!db || !user) throw new Error("We could not submit your response right now. Please refresh and try again.");
 
   const derivedIndices = computeDerivedIndices(answers);
   const qualitySignals = computeQualitySignals(answers);
