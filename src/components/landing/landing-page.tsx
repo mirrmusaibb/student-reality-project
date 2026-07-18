@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import type { Transition } from "framer-motion";
-import { ArrowRight, BarChart3, HeartHandshake, LockKeyhole, Sparkles } from "lucide-react";
+import { ArrowRight, FileText, LockKeyhole, Microscope } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SectionContainer } from "@/components/ui/section-container";
 import { faqItems, researchStats, trustPromises } from "@/content/site";
@@ -17,37 +17,58 @@ const fadeUp = {
   transition: { duration: 0.35, ease: premiumEase }
 };
 
+const studyDomains = [
+  "Academic pressure",
+  "Burnout and fatigue",
+  "Loneliness and support",
+  "Digital coping patterns",
+  "Motivation and consistency",
+  "Recovery after setbacks"
+];
+
+const participationSteps = [
+  {
+    title: "Read the consent note",
+    copy: "Before beginning, you will see what the study asks, what it does not collect, and how your response may be used."
+  },
+  {
+    title: "Answer at your own pace",
+    copy: "The questionnaire takes about 10-14 minutes. You can skip sensitive questions and pause without losing progress."
+  },
+  {
+    title: "Receive a brief summary",
+    copy: "After submission, you will see a non-diagnostic contribution summary and how your response supports the research."
+  }
+];
+
 export function LandingPage() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-border bg-bg">
-        <div className="absolute inset-0 opacity-70">
-          <div className="absolute left-1/2 top-0 h-[520px] w-[720px] -translate-x-1/2 rounded-full bg-accent-soft blur-3xl" />
-        </div>
+      <section className="border-b border-border bg-bg">
         <SectionContainer
           size="wide"
-          className="relative grid min-h-[calc(100vh-4rem)] items-center gap-12 md:grid-cols-[1fr_0.82fr]"
+          className="grid min-h-[calc(100vh-4rem)] items-center gap-12 py-20 md:grid-cols-[1fr_0.72fr]"
         >
-          <motion.div {...fadeUp} className="max-w-3xl">
-            <p className="mb-4 inline-flex rounded-full border border-border bg-white px-3 py-1 text-sm font-medium text-muted shadow-line">
-              Confidential student research, anonymous by default
+          <motion.div {...fadeUp} className="max-w-4xl">
+            <p className="mb-5 text-sm font-semibold uppercase tracking-[0.14em] text-accent">
+              Anonymous student research
             </p>
             <h1 className="text-5xl font-semibold leading-[1.04] text-text md:text-7xl">
-              What students carry is often invisible.
+              Understanding life behind academic achievement.
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-muted md:text-xl">
-              A calm research experience built to understand pressure, loneliness, burnout,
-              distraction, guilt, motivation, and recovery after setbacks.
+              The Student Experience studies how students live through academic pressure, digital
+              distraction, loneliness, support, motivation, and recovery beyond grades and ranks.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/consent" onClick={() => trackEvent("start_clicked", { page: "/" })}>
                 <Button className="w-full sm:w-auto">
-                  Start the reflection <ArrowRight size={18} aria-hidden="true" />
+                  Participate in the study <ArrowRight size={18} aria-hidden="true" />
                 </Button>
               </Link>
-              <Link href="/privacy">
+              <Link href="/methodology">
                 <Button variant="secondary" className="w-full sm:w-auto">
-                  Read privacy promise
+                  Read the methodology
                 </Button>
               </Link>
             </div>
@@ -63,130 +84,135 @@ export function LandingPage() {
             </div>
           </motion.div>
 
-          <motion.div
+          <motion.aside
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.45, ease: premiumEase }}
-            className="relative"
-            aria-label="Research experience preview"
+            className="rounded-lg border border-border bg-white p-6 shadow-line"
+            aria-label="Study overview"
           >
-            <div className="rounded-lg border border-border bg-white p-4 shadow-soft md:p-5">
-              <div className="mb-4 flex items-center justify-between border-b border-border pb-4">
-                <span className="text-sm font-semibold text-text">Guided reflection</span>
-                <span className="text-sm text-muted">Section 4 of 10</span>
-              </div>
-              <div className="space-y-4">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent">
-                    Loneliness and Support
-                  </p>
-                  <h2 className="mt-2 text-2xl font-semibold leading-tight text-text">
-                    Is there someone who knows the real version of what you are going through?
-                  </h2>
-                </div>
-                {["Yes", "Partly", "No", "Not sure"].map((answer, index) => (
-                  <motion.div
-                    key={answer}
-                    animate={{ opacity: [0.72, 1, 0.72] }}
-                    transition={{ duration: 3, repeat: Infinity, delay: index * 0.2 }}
-                    className="rounded-md border border-border bg-surface-subtle px-4 py-3 text-sm text-muted"
-                  >
-                    {answer}
-                  </motion.div>
-                ))}
-                <div className="rounded-md bg-accent-soft p-4 text-sm leading-6 text-muted">
-                  Saved. You can pause anytime.
-                </div>
+            <div className="flex items-center gap-3 border-b border-border pb-5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-md bg-accent-soft text-accent">
+                <Microscope size={20} aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-text">Study overview</p>
+                <p className="text-sm text-muted">The Student Experience Report</p>
               </div>
             </div>
-          </motion.div>
+            <dl className="mt-6 grid gap-5">
+              {researchStats.map((stat) => (
+                <div key={stat.label} className="grid grid-cols-[0.9fr_1fr] gap-4">
+                  <dt className="text-sm text-muted">{stat.label}</dt>
+                  <dd className="text-sm font-semibold text-text">{stat.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </motion.aside>
         </SectionContainer>
       </section>
 
-      <SectionContainer className="grid gap-6 md:grid-cols-4">
-        {researchStats.map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-lg border border-border bg-white p-5 shadow-line"
-          >
-            <p className="text-sm text-muted">{stat.label}</p>
-            <p className="mt-2 text-xl font-semibold text-text">{stat.value}</p>
-          </div>
-        ))}
-      </SectionContainer>
-
       <SectionContainer className="grid gap-10 md:grid-cols-[0.72fr_1fr]">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">Mission</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">
+            Study purpose
+          </p>
           <h2 className="mt-3 text-3xl font-semibold text-text md:text-4xl">
-            Research before intervention.
+            A research-first view of student life.
           </h2>
         </div>
         <div className="space-y-5 text-lg leading-8 text-muted">
           <p>
-            The project studies the hidden emotional reality behind preparation: the pressure, the
-            avoidance, the phone relapse, the loneliness, the shame after failure, and the quiet
-            effort to restart.
+            The study examines the conditions around academic effort: pressure, routines, sleep,
+            emotional load, support systems, digital behavior, setbacks, and the ability to restart.
           </p>
           <p>
-            The research does not assume internet overuse is the root cause. It investigates whether
-            it is a symptom, coping behavior, reinforcing loop, or separate risk for different
-            students.
+            It does not assume that internet use is the root cause of student difficulty. It
+            investigates whether digital behavior is a coping mechanism, a habit loop, a source of
+            connection, a study tool, or a separate risk depending on the student.
           </p>
         </div>
       </SectionContainer>
 
-      <SectionContainer className="grid gap-4 md:grid-cols-3">
-        {[
-          {
-            icon: LockKeyhole,
-            title: "Privacy first",
-            copy: "No mandatory identity fields. Waitlist email is separate from research responses."
-          },
-          {
-            icon: HeartHandshake,
-            title: "Human, not clinical",
-            copy: "The experience avoids diagnosis and shame. It asks what happens, what hurts, and what helps."
-          },
-          {
-            icon: BarChart3,
-            title: "Research-grade data",
-            copy: "Every answer is tied to questionnaire versioning, quality signals, and future aggregate analysis."
-          }
-        ].map((item) => (
-          <div
-            key={item.title}
-            className="rounded-lg border border-border bg-white p-6 shadow-line"
-          >
-            <item.icon className="mb-5 text-accent" aria-hidden="true" />
-            <h3 className="text-xl font-semibold text-text">{item.title}</h3>
-            <p className="mt-3 leading-7 text-muted">{item.copy}</p>
-          </div>
-        ))}
+      <SectionContainer>
+        <div className="mb-8 max-w-3xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">
+            Participation
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold text-text">
+            What participation involves
+          </h2>
+        </div>
+        <div className="grid gap-5 md:grid-cols-3">
+          {participationSteps.map((step, index) => (
+            <article key={step.title} className="border-t border-border pt-5">
+              <p className="text-sm font-semibold text-accent">0{index + 1}</p>
+              <h3 className="mt-3 text-xl font-semibold text-text">{step.title}</h3>
+              <p className="mt-3 leading-7 text-muted">{step.copy}</p>
+            </article>
+          ))}
+        </div>
       </SectionContainer>
 
-      <SectionContainer className="rounded-none bg-white">
-        <div className="mx-auto max-w-3xl text-center">
-          <Sparkles className="mx-auto mb-4 text-accent" aria-hidden="true" />
-          <h2 className="text-3xl font-semibold text-text md:text-4xl">
-            The goal is not to keep students on the platform.
-          </h2>
-          <p className="mt-4 text-lg leading-8 text-muted">
-            The goal is to help students feel accurately understood, contribute safely to research,
-            and shape future support systems that respect dignity and privacy.
+      <SectionContainer className="grid gap-8 md:grid-cols-[1fr_1fr]">
+        <section className="rounded-lg border border-border bg-white p-6 shadow-line">
+          <LockKeyhole className="mb-5 text-accent" aria-hidden="true" />
+          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">
+            Data handling
           </p>
-          <Link href="/consent" className="mt-8 inline-flex">
-            <Button>
-              Begin anonymously <ArrowRight size={18} aria-hidden="true" />
-            </Button>
+          <h2 className="mt-3 text-2xl font-semibold text-text">Anonymous by design.</h2>
+          <p className="mt-4 leading-7 text-muted">
+            The study does not require your name, phone number, roll number, exact address, school,
+            or coaching center. Optional email for study updates is stored separately from
+            questionnaire responses.
+          </p>
+          <Link href="/privacy" className="mt-5 inline-flex text-sm font-semibold text-accent">
+            How data is handled
           </Link>
+        </section>
+        <section className="rounded-lg border border-border bg-white p-6 shadow-line">
+          <FileText className="mb-5 text-accent" aria-hidden="true" />
+          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">
+            Future reports
+          </p>
+          <h2 className="mt-3 text-2xl font-semibold text-text">
+            Toward The Student Experience Report.
+          </h2>
+          <p className="mt-4 leading-7 text-muted">
+            Findings are intended to be published as aggregate insights, with attention to
+            limitations, sample context, and the difference between correlation and causation.
+          </p>
+          <Link
+            href="/research-updates"
+            className="mt-5 inline-flex text-sm font-semibold text-accent"
+          >
+            View research updates
+          </Link>
+        </section>
+      </SectionContainer>
+
+      <SectionContainer>
+        <div className="mb-8 max-w-3xl">
+          <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">
+            Research domains
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold text-text">
+            What the study asks about
+          </h2>
+        </div>
+        <div className="grid gap-x-10 gap-y-4 md:grid-cols-2">
+          {studyDomains.map((domain) => (
+            <div key={domain} className="border-t border-border py-4 text-lg font-medium text-text">
+              {domain}
+            </div>
+          ))}
         </div>
       </SectionContainer>
 
       <SectionContainer>
         <div className="mb-8 max-w-2xl">
           <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">FAQ</p>
-          <h2 className="mt-3 text-3xl font-semibold text-text">Questions before you begin</h2>
+          <h2 className="mt-3 text-3xl font-semibold text-text">Before you participate</h2>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {faqItems.map((item) => (

@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid waitlist request." },
+        { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid study update request." },
         { status: 400 }
       );
     }
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({ ok: true });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to join waitlist.";
+    const message = error instanceof Error ? error.message : "Unable to subscribe to study updates.";
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }

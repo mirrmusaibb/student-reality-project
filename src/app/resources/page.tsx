@@ -13,8 +13,8 @@ export default function ResourcesPage() {
         Support resources if this feels heavy
       </h1>
       <p className="mt-5 max-w-3xl text-lg leading-8 text-muted">
-        This project is not an emergency service. These links are here so reflection never leaves
-        someone alone with something difficult.
+        The Student Experience is not an emergency service. These links are here so participation
+        never leaves someone alone with something difficult.
       </p>
       <div className="mt-10 grid gap-5">
         {resourceGroups.map((group) => (

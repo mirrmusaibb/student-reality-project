@@ -23,17 +23,17 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="flex h-8 w-8 items-center justify-center rounded-md bg-accent-soft text-accent">
               <ShieldCheck aria-hidden="true" size={18} />
             </span>
-            <span>Student Reality</span>
+            <span>The Student Experience</span>
           </Link>
           <div className="hidden items-center gap-6 text-sm text-muted sm:flex">
-            <Link className="transition hover:text-text" href="/privacy">
-              Privacy
+            <Link className="transition hover:text-text" href="/methodology">
+              Research
             </Link>
             <Link className="transition hover:text-text" href="/resources">
               Resources
             </Link>
-            <Link className="transition hover:text-text" href="/research-updates">
-              Research
+            <Link className="transition hover:text-text" href="/privacy">
+              Privacy
             </Link>
           </div>
           <Link
@@ -43,7 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             )}
           >
-            Start
+            Participate
           </Link>
         </nav>
       </header>
@@ -51,10 +51,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       <footer className="border-t border-border bg-white/70">
         <div className="container grid gap-4 py-8 text-sm text-muted md:grid-cols-[1fr_auto]">
           <p>
-            A confidential research project. Not therapy, diagnosis, crisis counseling, or a
-            replacement for professional help.
+            An anonymous research study on student experience. Not therapy, diagnosis, crisis
+            counseling, or a replacement for professional care.
           </p>
           <div className="flex flex-wrap gap-4">
+            <Link href="/methodology" className="hover:text-text">
+              Methodology
+            </Link>
+            <Link href="/research-updates" className="hover:text-text">
+              Research updates
+            </Link>
             <Link href="/terms" className="hover:text-text">
               Terms
             </Link>

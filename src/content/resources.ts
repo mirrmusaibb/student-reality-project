@@ -2,7 +2,7 @@ export const resourceGroups = [
   {
     title: "If you feel in immediate danger",
     description:
-      "The Student Reality Project is not an emergency service. If you might hurt yourself or someone else, contact local emergency services or a trusted person near you now.",
+      "The Student Experience is not an emergency service. If you might hurt yourself or someone else, contact local emergency services or a trusted person near you now.",
     links: [
       { label: "India emergency number", href: "tel:112", note: "Call 112 if you need immediate emergency support." },
       {
@@ -13,9 +13,9 @@ export const resourceGroups = [
     ]
   },
   {
-    title: "If this reflection brought up something heavy",
+    title: "If the study brought up something difficult",
     description:
-      "Pause, drink water, move away from the screen for a minute, and consider telling one safe person what you are carrying.",
+      "Pause, drink water, move away from the screen for a minute, and consider telling one safe person what you are dealing with.",
     links: [
       {
         label: "AASRA crisis helpline",
@@ -34,8 +34,8 @@ export const resourceGroups = [
     description:
       "The safest first step is usually small: sleep, food, movement, one honest conversation, or one clear study action.",
     links: [
-      { label: "Make a 10-minute repair plan", href: "/research-updates#repair-plan", note: "A non-clinical recovery prompt." },
-      { label: "Read the privacy policy", href: "/privacy", note: "Understand how the platform treats your data." }
+      { label: "Read the methodology", href: "/methodology", note: "Understand how the study is structured." },
+      { label: "Read the privacy policy", href: "/privacy", note: "Understand how the study treats your data." }
     ]
   }
 ];

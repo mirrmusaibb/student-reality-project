@@ -23,7 +23,7 @@ export default function UnsubscribePage() {
           setMessage(null);
           try {
             await unsubscribeWaitlist(email);
-            setMessage("You have been unsubscribed from future waitlist updates.");
+            setMessage("You have been unsubscribed from future study updates.");
           } catch (error) {
             setMessage(error instanceof Error ? error.message : "Unable to unsubscribe.");
           } finally {

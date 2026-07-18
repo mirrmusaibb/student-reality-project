@@ -1,8 +1,8 @@
 {
-  "name": "student-reality-project",
+  "name": "the-student-experience",
   "version": "1.0.0",
   "private": true,
-  "description": "A trust-first research platform for understanding the hidden emotional reality of students.",
+  "description": "An anonymous research study on student experience beyond grades and ranks.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

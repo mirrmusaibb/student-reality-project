@@ -1,51 +1,51 @@
 export const siteConfig = {
-  name: "The Student Reality Project",
+  name: "The Student Experience",
   description:
-    "A confidential research experience built to understand the hidden emotional reality of students preparing for demanding exams and academic paths.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://student-reality-project.vercel.app",
-  supportEmail: "research@studentreality.org",
+    "An anonymous research study on how students experience academic pressure, support, digital life, and recovery beyond grades and ranks.",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://the-student-experience.vercel.app",
+  supportEmail: "research@studentexperience.org",
   version: "1.0.0"
 };
 
 export const trustPromises = [
-  "Anonymous by default",
+  "Anonymous participation",
   "10-14 minutes",
   "Skip any question",
-  "No marks, no judgment",
+  "No marks or ranking",
   "Not therapy or diagnosis"
 ];
 
 export const faqItems = [
   {
-    question: "Is this a survey?",
+    question: "What is The Student Experience?",
     answer:
-      "It is a structured research experience, but it is designed as a guided reflection rather than a form. The goal is to understand what students usually hide, not to judge performance."
+      "It is an independent research study on student life in high-pressure academic settings. The study looks beyond grades to examine pressure, loneliness, routines, digital habits, motivation, and recovery."
   },
   {
-    question: "Will anyone know what I answered?",
+    question: "Is participation anonymous?",
     answer:
-      "You do not need to provide your name, phone number, school, coaching center, roll number, or exact address. Optional waitlist email is stored separately from research responses."
+      "Yes. The study does not ask for your name, phone number, roll number, exact address, school, or coaching center. If you choose to receive study updates, your email is stored separately from your research response."
   },
   {
-    question: "Is this therapy or mental health treatment?",
+    question: "Is this a mental health service?",
     answer:
-      "No. This platform does not diagnose, treat, or provide crisis counseling. It collects research insights and shares resources when a question feels heavy."
+      "No. The Student Experience is not therapy, diagnosis, crisis counseling, or a replacement for professional care. It is a research study with optional resource links."
   },
   {
-    question: "Why ask about phone use without calling it addiction?",
+    question: "Why does the study ask about digital life?",
     answer:
-      "The research hypothesis is that internet overuse can be a symptom, coping behavior, habit loop, or separate risk. We ask about triggers, function, and consequences instead of blaming students."
+      "The study does not assume that phone or internet use is the root problem. It asks whether digital use functions as coping, avoidance, connection, habit, study support, or a separate source of difficulty."
   },
   {
     question: "What happens after I submit?",
     answer:
-      "You receive a non-diagnostic reflection, see how your contribution helps the research, and can optionally join a waitlist for future updates."
+      "Your response becomes part of an anonymous research dataset. You will see a brief contribution summary and may choose to receive future study updates."
   }
 ];
 
 export const researchStats = [
-  { label: "Target response quality", value: "Research-grade" },
-  { label: "Target completion time", value: "10-14 min" },
-  { label: "Primary device", value: "Mobile first" },
-  { label: "Data model", value: "Anonymous by default" }
+  { label: "Participation time", value: "10-14 min" },
+  { label: "Identity fields", value: "Not required" },
+  { label: "Question format", value: "Scales + open text" },
+  { label: "Publication goal", value: "Aggregate report" }
 ];

@@ -95,7 +95,7 @@ export function QuestionCard({
 
       {question.sensitive ? (
         <p id={`${question.id}-help`} className="mt-4 rounded-md bg-accent-soft p-3 text-sm text-muted">
-          You can skip this. The platform is not an emergency service, and resources are always available.
+          You can skip this. The study is not an emergency service, and resources are always available.
         </p>
       ) : null}
 

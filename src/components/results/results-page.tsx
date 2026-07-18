@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { collection, getDocs, limit, query } from "firebase/firestore";
 import { motion } from "framer-motion";
-import { CheckCircle2, Share2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading";
@@ -70,15 +70,15 @@ export function ResultsPage() {
   if (!stored) {
     return (
       <SectionContainer size="narrow">
-        <LoadingState label="Looking for your reflection" />
+        <LoadingState label="Looking for your response summary" />
         <div className="mt-6 rounded-lg border border-border bg-white p-6 shadow-line">
           <h1 className="text-2xl font-semibold text-text">No recent submission found</h1>
           <p className="mt-3 leading-7 text-muted">
-            If you completed the reflection on another device, your anonymous results are not
-            available here. You can still contribute a new response.
+            If you completed the study on another device, your anonymous summary is not available
+            here. You can still contribute a new response.
           </p>
           <Link href="/consent" className="mt-5 inline-flex">
-            <Button>Start again</Button>
+            <Button>Submit a new response</Button>
           </Link>
         </div>
       </SectionContainer>
@@ -98,11 +98,11 @@ export function ResultsPage() {
             Response submitted
           </p>
           <h1 className="mt-3 text-4xl font-semibold text-text">
-            Thank you for answering honestly.
+            Thank you for contributing to the study.
           </h1>
           <p className="mt-5 text-lg leading-8 text-muted">
-            Your response helps make the hidden parts of student life visible. This reflection is
-            not a diagnosis. It is a gentle summary of patterns your answers may point toward.
+            Your response has been added to an anonymous research dataset. The summary below is
+            non-diagnostic and is intended only to reflect broad patterns in your answers.
           </p>
         </motion.div>
       </SectionContainer>
@@ -125,9 +125,10 @@ export function ResultsPage() {
           ))}
         </div>
         <div className="rounded-lg border border-border bg-white p-5 shadow-line">
-          <h2 className="text-xl font-semibold text-text">Research signal map</h2>
+          <h2 className="text-xl font-semibold text-text">Response summary</h2>
           <p className="mt-2 text-sm leading-6 text-muted">
-            Shown as non-clinical research signals, not scores about your worth or future.
+            These are non-clinical research signals generated from your answers. They are not
+            scores about your worth, ability, or future.
           </p>
           <div className="mt-6 h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -144,37 +145,22 @@ export function ResultsPage() {
 
       <SectionContainer className="grid gap-6 md:grid-cols-2">
         <div className="rounded-lg border border-border bg-white p-6 shadow-line">
-          <h2 className="text-2xl font-semibold text-text">Your contribution matters</h2>
+          <h2 className="text-2xl font-semibold text-text">Contribution summary</h2>
           <p className="mt-4 leading-7 text-muted">
             {contributionCount === null
               ? "Loading live contribution count..."
               : `${contributionCount + 1} anonymous contribution${contributionCount + 1 === 1 ? "" : "s"} are now shaping the research dataset.`}
           </p>
-          <Button
-            variant="secondary"
-            className="mt-5"
-            onClick={() => {
-              const text =
-                "I added my voice to The Student Reality Project, a confidential research project for students.";
-              if (navigator.share) {
-                navigator.share({
-                  title: "The Student Reality Project",
-                  text,
-                  url: window.location.origin
-                });
-              } else {
-                navigator.clipboard.writeText(`${text} ${window.location.origin}`);
-              }
-            }}
-          >
-            <Share2 size={18} aria-hidden="true" /> Share safely
-          </Button>
+          <p className="mt-4 leading-7 text-muted">
+            Individual answers are most useful when read together with many others. The planned
+            report will focus on aggregate patterns, limitations, and student experience themes.
+          </p>
         </div>
         <div className="rounded-lg border border-border bg-accent-soft p-6">
-          <h2 className="text-2xl font-semibold text-text">If this felt heavy</h2>
+          <h2 className="text-2xl font-semibold text-text">If this brought up something difficult</h2>
           <p className="mt-4 leading-7 text-muted">
             Step away from the screen, breathe, drink water, and consider telling one safe person
-            what you are carrying. Resources are available if you need support.
+            what you are dealing with. Resource links are available if you need support.
           </p>
           <Link href="/resources" className="mt-5 inline-flex">
             <Button variant="secondary">Open resources</Button>

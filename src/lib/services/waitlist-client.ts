@@ -10,7 +10,7 @@ export async function joinWaitlist(values: WaitlistFormValues) {
   });
   const payload = (await response.json()) as { ok: boolean; error?: string };
   if (!response.ok || !payload.ok) {
-    throw new Error(payload.error ?? "Unable to join waitlist.");
+    throw new Error(payload.error ?? "Unable to subscribe to study updates.");
   }
   return payload;
 }

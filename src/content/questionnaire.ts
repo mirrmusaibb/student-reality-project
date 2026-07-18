@@ -687,7 +687,7 @@ export const questionnaire: QuestionnaireVersion = {
       title: "Existing Solutions",
       shortTitle: "Solutions",
       description:
-        "This section studies what students have already tried, because failed solutions reveal real product gaps.",
+        "This section studies what students have already tried, because failed support often reveals what students actually need.",
       questions: [
         {
           id: "S1",
@@ -749,7 +749,7 @@ export const questionnaire: QuestionnaireVersion = {
           id: "S5",
           sectionId: "existing_solutions",
           type: "multi_select",
-          prompt: "What would stop you from trusting a student support platform?",
+          prompt: "What would stop you from trusting a student support initiative?",
           required: true,
           options: [
             { label: "Fear my data will be shared", value: "data_shared" },
@@ -839,17 +839,17 @@ export const questionnaire: QuestionnaireVersion = {
     },
     {
       id: "dream_solution",
-      title: "Dream Solution",
+      title: "Future Support",
       shortTitle: "Future",
       description:
-        "The final section asks what a future support system should understand, help with, and never do.",
-      reassurance: "This part shapes what gets built later.",
+        "The final section asks what future student support should understand, help with, and never do.",
+      reassurance: "This part helps interpret what students consider safe, useful, and respectful.",
       questions: [
         {
           id: "X1",
           sectionId: "dream_solution",
           type: "text",
-          prompt: "If someone built a support system for students like you, what should it understand first?",
+          prompt: "If future support were designed for students like you, what should it understand first?",
           skippable: true,
           maxLength: 1200,
           placeholder: "What should it understand before giving advice?"
@@ -874,7 +874,7 @@ export const questionnaire: QuestionnaireVersion = {
           id: "X3",
           sectionId: "dream_solution",
           type: "text",
-          prompt: "What should this platform never do?",
+          prompt: "What should student support never do?",
           skippable: true,
           maxLength: 1000,
           placeholder: "Anything that would make you lose trust."
@@ -883,7 +883,7 @@ export const questionnaire: QuestionnaireVersion = {
           id: "X4",
           sectionId: "dream_solution",
           type: "single_select",
-          prompt: "Would you share this with another student?",
+          prompt: "Would you share this study with another student?",
           required: true,
           options: [
             { label: "Yes", value: "yes" },

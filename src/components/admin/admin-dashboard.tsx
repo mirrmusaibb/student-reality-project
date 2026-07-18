@@ -209,13 +209,13 @@ export function AdminDashboard() {
           <p className="text-sm font-semibold uppercase tracking-[0.12em] text-accent">Admin</p>
           <h1 className="mt-2 text-4xl font-semibold text-text">Research dashboard</h1>
           <p className="mt-2 text-muted">
-            Aggregate-first monitoring for a privacy-sensitive research platform.
+            Aggregate-first monitoring for a privacy-sensitive research study.
           </p>
         </div>
         <div className="flex gap-2">
           <Button
             variant="secondary"
-            onClick={() => downloadCsv("student-reality-responses.csv", responsesToCsv(filtered))}
+            onClick={() => downloadCsv("student-experience-responses.csv", responsesToCsv(filtered))}
           >
             <Download size={18} aria-hidden="true" /> Export CSV
           </Button>
@@ -231,7 +231,7 @@ export function AdminDashboard() {
         <MetricCard label="Starts" value={overview?.starts ?? 0} />
         <MetricCard label="Submissions" value={overview?.submissions ?? 0} />
         <MetricCard label="Completion" value={`${overview?.completionRate ?? 0}%`} />
-        <MetricCard label="Waitlist" value={overview?.waitlistOptIns ?? 0} />
+        <MetricCard label="Study updates" value={overview?.waitlistOptIns ?? 0} />
         <MetricCard label="Safety opens" value={overview?.safetyResourceOpens ?? 0} />
       </div>
 
